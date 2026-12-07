@@ -22,21 +22,40 @@ document.querySelectorAll(".nav-link, .footer-links a").forEach((link) => {
   link.addEventListener("click", closeMenu);
 });
 
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navLinks.classList.contains("open")) {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) {
+    closeMenu();
+  }
+});
+
 // Header style and active section highlighting
 const header = document.querySelector(".site-header");
-const sections = document.querySelectorAll("main section[id]");
 const navItems = document.querySelectorAll(".nav-link");
 
 function updateNavigation() {
   header.classList.toggle("scrolled", window.scrollY > 24);
 
   let currentId = "home";
-  sections.forEach((section) => {
-    if (window.scrollY >= section.offsetTop - 150) currentId = section.id;
+  navItems.forEach((link) => {
+    const section = document.querySelector(link.getAttribute("href"));
+    if (section && window.scrollY >= section.offsetTop - 150) currentId = section.id;
   });
 
   navItems.forEach((link) => {
-    link.classList.toggle("active", link.getAttribute("href") === `#${currentId}`);
+    const isCurrent = link.getAttribute("href") === `#${currentId}`;
+    link.classList.toggle("active", isCurrent);
+    if (isCurrent) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
 }
 
